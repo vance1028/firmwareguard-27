@@ -19,9 +19,15 @@ func AuthorizeSession(session Session, tenantID, requiredRole string, now time.T
 }
 
 func RotateRole(session Session, nextRole string) (Session, error) {
-	if nextRole == "" || nextRole == session.Role {
-		return Session{}, fmt.Errorf("new role is invalid: %w", ErrConflict)
+	if err := validateRoleChange(session.Role, nextRole); err != nil {
+		return Session{}, err
 	}
-	session.Role = nextRole
 	return session, nil
+}
+
+func validateRoleChange(current, next string) error {
+	if next == "" || next == current {
+		return fmt.Errorf("new role is invalid: %w", ErrConflict)
+	}
+	return nil
 }
